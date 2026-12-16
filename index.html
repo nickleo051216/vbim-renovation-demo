@@ -3994,7 +3994,7 @@ function qty(it){const c=CAT[it.type];
 function optMul(it){const c=CAT[it.type];let m=1;
  if(c.opts)for(const k in c.opts){const v=c.opts[k].v[it[k]];m*=(v===undefined?1:v);}
  return m;}
-// 系統櫃（有 pt）三級單價對齊 PRO360 行情低、中、高；其他品項用等級係數 k
+// 系統櫃（有 pt）三級單價對齊公開市場行情低、中、高；其他品項用等級係數 k
 function unitPrice(type,tier){const c=CAT[type];return c.pt?c.pt[tier]:c.p*TIERS[tier].k;}
 function priceAt(it,tier){return Math.round(unitPrice(it.type,tier)*qty(it)*optMul(it));}
 // 單件另選等級（it.g）時用它自己的等級，其餘跟整體方案
@@ -4009,7 +4009,7 @@ function quote(st,tier){tier=tier||st.tier;const T=TIERS[tier];
  const mgmt=Math.round(sub*0.10);
  const tax=Math.round((sub+mgmt)*0.05);
  return {tier,rooms,furn,base,design,sub,mgmt,tax,total:sub+mgmt+tax};}
-const PAY=[['簽約',5],['開工',5],['天花板工程完成',25],['木作工程完成',25],['完工清潔',30],['驗收完成結清',10]];
+const PAY=[['簽約',5],['開工',5],['水電與油漆完成',25],['系統櫃與門窗安裝完成',25],['完工清潔',30],['驗收完成結清',10]];
 function payments(total){let acc=0;return PAY.map(([n,p],i)=>{const a=i<PAY.length-1?Math.round(total*p/100):total-acc;acc+=a;return {n,p,a};});}
 function recommend(budgetWan,ping){if(!(ping>0))return 'mid';const per=budgetWan*10000/ping;return per<42000?'eco':per<68000?'mid':'lux';}
 function multi(st){const u=st.cust==='b'?Math.max(1,Math.round(st.units||1)):1;return {u,disc:u>=10?.08:u>=5?.05:0};}
@@ -4266,8 +4266,8 @@ function roomName(k,skip){const base=ROOMK[k].n;const used=S.rooms.filter((_,j)=
 const ST=['新訂單','已接單','已排丈量','已報價','已簽約','已婉拒'];
 const NEXT={'新訂單':['接單','已接單'],'已接單':['排丈量','已排丈量'],'已排丈量':['送正式報價','已報價'],'已報價':['標記已簽約','已簽約']};
 const sampleOrders=()=>[
- {id:'D-0001',sample:1,at:'2026/12/12',name:'林小姐（示意）',phone:'0900-000-000',addr:'新北市永和區（示意）',cust:'c',units:1,rtype:'r2',tier:'mid',style:'nordic',total:1032000,src:'PRO360',party:'VBIM 星宴國際',status:'已接單',rooms:['客廳','主臥','次臥'],n:12,pay:'trust',cos:[{id:'CO-001',at:'2026/12/14',item:'主臥加做窗邊臥榻（示意）',amt:38000,why:'屋主要求',st:'待屋主確認'}]},
- {id:'D-0002',sample:1,at:'2026/12/13',name:'某包租代管公司（示意）',phone:'0900-000-001',addr:'台北市中山區（示意）',cust:'b',units:6,rtype:'s',tier:'eco',style:'modern',total:2310000,src:'PRO360',party:'VBIM 星宴國際',status:'新訂單',rooms:['套房'],n:6}];
+ {id:'D-0001',sample:1,at:'2026/12/12',name:'林小姐（示意）',phone:'0900-000-000',addr:'新北市永和區（示意）',cust:'c',units:1,rtype:'r2',tier:'mid',style:'nordic',total:1032000,src:'官網',party:'VBIM 星宴國際',status:'已接單',rooms:['客廳','主臥','次臥'],n:12,pay:'trust',cos:[{id:'CO-001',at:'2026/12/14',item:'主臥加做窗邊臥榻（示意）',amt:38000,why:'屋主要求',st:'待屋主確認'}]},
+ {id:'D-0002',sample:1,at:'2026/12/13',name:'某包租代管公司（示意）',phone:'0900-000-001',addr:'台北市中山區（示意）',cust:'b',units:6,rtype:'s',tier:'eco',style:'modern',total:2310000,src:'官網',party:'VBIM 星宴國際',status:'新訂單',rooms:['套房'],n:6}];
 const S0=()=>({step:0,mode:'site',cust:'c',units:1,budget:120,ping:20,tier:'mid',tierAuto:true,rtype:'r2',style:'nordic',rooms:mkRooms('r2','mid'),cur:0,view:'iso',labels:true,decor:true,spin:false,maxStep:0,badges:[],sound:false,client:{name:'',phone:'',addr:''},party:'VBIM 星宴國際',booked:false,err:'',orders:sampleOrders(),sel:null,payMode:'normal'});
 
 const KEY='ytl-demo-v1';
@@ -4288,7 +4288,7 @@ const today=(add=0)=>{const d=new Date();d.setDate(d.getDate()+add);return d.get
 const $=id=>document.getElementById(id);
 
 // ---------- 付款方式、存檔分享、變更單 ----------
-const PAYMODE={normal:'一般分期',trust:'住保履約（信託分期撥款）'};
+const PAYMODE={normal:'一般分期',trust:'信託分期撥款'};
 const coSum=o=>(o.cos||[]).filter(c=>c.st==='屋主已確認').reduce((a,c)=>a+c.amt,0);
 const orderTotal=o=>o.total+coSum(o);
 const clampN=(v,a,b,d)=>{v=+v;return isFinite(v)?Math.max(a,Math.min(b,v)):d;};
@@ -4320,7 +4320,7 @@ function applyPlan(c,msg){if(!c)return false;mut(()=>{Object.assign(S,c);S.cur=0
 const SKEY='ytl-saves-v1';
 const savesLoad=()=>{try{const a=JSON.parse(localStorage.getItem(SKEY));return Array.isArray(a)?a.filter(x=>x&&x.id&&x.code).slice(0,5):[];}catch(e){return [];}};
 const savesPut=a=>{try{localStorage.setItem(SKEY,JSON.stringify(a.slice(0,5)))}catch(e){}};
-// 市場參考行情（PRO360 公開價格頁，2026/12 查閱）；只放查得到來源的品項
+// 市場參考行情（公開價格資料，2026/12 查閱）；只放查得到來源的品項
 const MKT={ward:it=>it.dt==='拉門'?[6000,8000,'尺']:it.dt==='推門'?[4800,6000,'尺']:null,shoe:()=>[3600,8000,'尺'],book:()=>[3600,6000,'尺'],tv:()=>[2500,3500,'尺'],win:it=>it.wt==='氣密'?[400,1000,'才']:null};
 const mktOf=it=>MKT[it.type]?MKT[it.type](it):null;
 let specOnly=false;const memoOpen=new Set();
@@ -4349,7 +4349,7 @@ function tierCards(){const rec=recommend(S.budget/multi(S).u,S.ping),B=(+S.budge
  return `<div class="cards tiers">${TIER_ORDER.map(t=>{const T=TIERS[t],tot=projectTotal(S,t),df=B-tot,row=(k,l,v)=>`<span class="tr${TIERHI[t].includes(k)?' hi':''}"><i>${l}</i><em>${v}</em></span>`;
  return `<button type="button" class="card tc t-${t}${S.tier===t?' on':''}" data-act="tier" data-v="${t}" aria-pressed="${S.tier===t}">${rec===t?'<span class="badge">依預算建議</span>':''}<b>${T.n}</b><small>${T.fit}</small>
 <span class="tp"><strong>${money(T.base)}</strong>／坪</span><span class="tot">照目前配置約 <strong>${wan(tot)}</strong><span class="${df>=0?'ok':'no'}">${df>=0?'預算內，剩 ':'超出 '}${wan(Math.abs(df))}</span></span>
-<span class="tl">${row('svc','設計',T.svc)}${row('warr','保固',T.warr+' 年')}${row('win','窗戶',T.win+'窗')}${row('board','板材',T.board)}${row('floor','地板',T.floor)}${row('days','工期','約 '+T.days+' 天')}</span></button>`;}).join('')}</div><p class="note">上色的是這一級的重點。三種都含地板、油漆和基本水電，不含拆除、廚房衛浴設備和家電。</p>`;}
+<span class="tl">${row('svc','設計',T.svc)}${row('warr','保固',T.warr+' 年')}${row('win','窗戶',T.win+'窗')}${row('board','板材',T.board)}${row('floor','地板',T.floor)}${row('days','工期','約 '+T.days+' 天')}</span></button>`;}).join('')}</div><p class="note">上色的是這一級的重點。三種都含地板、油漆和基本水電，不含拆除、天花板工程、廚房衛浴設備和家電。</p>`;}
 function photoCredits(kind){const L=Object.values(PHOTOS[kind]||{}).filter(ph=>ph&&ph.src);if(!L.length)return '';
  return `<p class="note">照片：${[...new Set(L.map(ph=>esc(ph.by)+'／'+esc(ph.site)))].join('、')}。都是參考示意，不是本公司實績。</p>`;}
 
@@ -4445,7 +4445,7 @@ P[4]=()=>{const T=TIERS[S.tier],st=STYLES[S.style];let rows='';const all=S.rooms
 <div class="chips"><button type="button" class="chip${specOnly?'':' on'}" data-act="specOnly" data-v="0" aria-pressed="${!specOnly}">全部空間</button><button type="button" class="chip${specOnly?' on':''}" data-act="specOnly" data-v="1" aria-pressed="${specOnly}">只看${esc(S.rooms[S.cur].name)}</button>${mixed?`<button type="button" class="chip" data-act="gradeReset">${mixed} 件另選等級，全部恢復成${T.n}</button>`:''}</div>
 <div class="scroll"><table class="stack" id="specT"><thead><tr><th>品項</th><th>尺寸與材質</th><th class="n">數量</th><th>價格</th></tr></thead><tbody>${rows}</tbody></table></div>
 <p class="cols">目前配色：${CKEYS.map(k=>`<span><i style="background:${st[k]}"></i>${CNAME[k]} ${st[k].toUpperCase()}</span>`).join('')}</p>
-${mk.length?more('mkt','和市場行情比一比',`<div class="scroll"><table><thead><tr><th>品項</th><th class="n">你的單價</th><th class="n">市場參考</th></tr></thead><tbody>${mk.map(x=>`<tr><td>${x.n}</td><td class="n">${x.u.toLocaleString('zh-TW')}／${x.m[2]}</td><td class="n">${x.m[0].toLocaleString('zh-TW')}–${x.m[1].toLocaleString('zh-TW')}／${x.m[2]}</td></tr>`).join('')}</tbody></table></div><p class="note">市場參考取自 PRO360 公開價格頁（2026 年 12 月查閱），實際價格依材質和現場而定。床、書桌、門沒有可靠的行情統計，所以沒有列。</p>`):''}
+${mk.length?more('mkt','和市場行情比一比',`<div class="scroll"><table><thead><tr><th>品項</th><th class="n">你的單價</th><th class="n">市場參考</th></tr></thead><tbody>${mk.map(x=>`<tr><td>${x.n}</td><td class="n">${x.u.toLocaleString('zh-TW')}／${x.m[2]}</td><td class="n">${x.m[0].toLocaleString('zh-TW')}–${x.m[1].toLocaleString('zh-TW')}／${x.m[2]}</td></tr>`).join('')}</tbody></table></div><p class="note">市場參考取自網路公開的裝修價格資料（2026 年 12 月查閱），實際價格依材質和現場而定。床、書桌、門沒有可靠的行情統計，所以沒有列。</p>`):''}
 <button type="button" class="btn2" data-act="copySpec">複製規格清單</button> <span class="note" id="copyMsg"></span>`;};
 P[5]=()=>{const q0=quote(S);const m=multi(S);const q=Object.assign({},q0,{total:projectTotal(S)});const B=S.budget*10000;const over=q.total>B*1.1;const all=TIER_ORDER.map(t=>({tier:t,total:projectTotal(S,t)}));const mx=Math.max(B,...all.map(x=>x.total));
  let worst=null;S.rooms.forEach((r,ri)=>r.items.forEach(it=>{const p=linePrice(it,S.tier);if(!worst||p>worst.p)worst={p,it,ri,r};}));
@@ -4484,8 +4484,8 @@ P[6]=()=>{const m=multi(S);const q={total:projectTotal(S)};const T=TIERS[S.tier]
 <div class="row"><div><label class="f" for="ca">施工地址</label><input type="text" id="ca" value="${esc(c.addr)}" data-k="c.addr" autocomplete="street-address"></div>
 <div><span class="f">乙方（承攬公司）</span><p class="partyName" id="party">${esc(COMPANY)}</p></div></div>
 <span class="f" id="payLbl">付款方式</span>
-<div class="chips" role="group" aria-labelledby="payLbl"><button type="button" class="chip${S.payMode!=='trust'?' on':''}" data-act="pay" data-v="normal" aria-pressed="${S.payMode!=='trust'}">一般分期</button><button type="button" class="chip${S.payMode==='trust'?' on':''}" data-act="pay" data-v="trust" aria-pressed="${S.payMode==='trust'}">住保履約（款項先放信託）</button></div>
-<p class="note" id="payNote">${S.payMode==='trust'?'住保履約：你付的工程款先存進信託專戶，每一期你驗收簽名後，才撥給 '+esc(COMPANY)+'。PRO360 已和住保會合作推這個制度。Demo 為示意，實際要由 '+esc(COMPANY)+' 向住保會申請加入。':'一般分期：依工程進度分期，接到請款後 7 日內付款給 '+esc(COMPANY)+'。'}</p>
+<div class="chips" role="group" aria-labelledby="payLbl"><button type="button" class="chip${S.payMode!=='trust'?' on':''}" data-act="pay" data-v="normal" aria-pressed="${S.payMode!=='trust'}">一般分期</button><button type="button" class="chip${S.payMode==='trust'?' on':''}" data-act="pay" data-v="trust" aria-pressed="${S.payMode==='trust'}">信託分期（款項先放信託）</button></div>
+<p class="note" id="payNote">${S.payMode==='trust'?'信託分期：你付的工程款先存進信託專戶，每一期你驗收簽名後，才撥給 '+esc(COMPANY)+'。Demo 為示意，要等 '+esc(COMPANY)+' 和信託機構簽約後才會正式提供。':'一般分期：依工程進度分期，接到請款後 7 日內付款給 '+esc(COMPANY)+'。'}</p>
 <article class="paper" id="contract">
 <p class="wm">草稿・僅供示意・非正式契約</p>
 <h3>室內裝修工程承攬契約書（草稿）</h3>
@@ -4494,11 +4494,11 @@ P[6]=()=>{const m=multi(S);const q={total:projectTotal(S)};const T=TIERS[S.tier]
 <p>乙方（承攬人）：${esc(S.party)}</p>
 <p>契約審閱期：甲方於 ${today()} 攜回審閱，審閱期至少 7 日。</p>
 <h4>第一條 工程地點</h4><p>${b(c.addr)}，室內面積約 ${S.ping} 坪，房型：${RT[S.rtype].n}，空間：${S.rooms.map(r=>esc(r.name)).join('、')}${m.u>1?`，相同格局共 ${m.u} 戶`:''}。</p>
-<h4>第二條 工程範圍</h4><p>依附件規格清單施作，等級「${T.n}」${(()=>{const n=S.rooms.flatMap(r=>r.items).filter(it=>it.g&&it.g!==S.tier).length;return n?`（其中 ${n} 項另選等級，以規格清單為準）`:'';})()}，風格「${STYLES[S.style].n}」，含 ${S.rooms.length} 個空間共 ${S.rooms.reduce((a,r)=>a+r.items.length,0)} 項家具與門窗，以及地板、油漆、基本水電。</p>
+<h4>第二條 工程範圍</h4><p>依附件規格清單施作，等級「${T.n}」${(()=>{const n=S.rooms.flatMap(r=>r.items).filter(it=>it.g&&it.g!==S.tier).length;return n?`（其中 ${n} 項另選等級，以規格清單為準）`:'';})()}，風格「${STYLES[S.style].n}」，含 ${S.rooms.length} 個空間共 ${S.rooms.reduce((a,r)=>a+r.items.length,0)} 項家具與門窗，以及地板、油漆、基本水電。不含拆除、天花板工程、廚房衛浴設備和家電；如需施作，丈量後另行報價。</p>
 <h4>第三條 契約總價</h4><p>新臺幣 ${money(q.total)} 元整（含管理費及營業稅${m.disc?`，已含多戶折扣 ${Math.round(m.disc*100)}%`:''}）。</p>
-<h4>第四條 付款方式：${S.payMode==='trust'?'住保履約（信託分期撥款）':'一般分期'}</h4>
-${S.payMode==='trust'?'<p>甲方依下列節點將款項存入「裝修住保履約」信託專戶。乙方每期完工並經甲方驗收簽名後，由信託專戶撥付該期款項予乙方；甲方未簽名前，款項不撥付。</p>':''}<div class="scroll"><table id="payT"><thead><tr><th>付款節點</th><th class="n">比例</th><th class="n">金額</th>${S.payMode==='trust'?'<th>撥款條件</th>':''}</tr></thead><tbody>${pay.map(x=>`<tr><td>${x.n}</td><td class="n">${x.p}%</td><td class="n">${money(x.a)}</td>${S.payMode==='trust'?'<td>甲方驗收簽名後由信託撥付</td>':''}</tr>`).join('')}<tr class="sum"><td>合計</td><td class="n">100%</td><td class="n" id="paySum">${money(pay.reduce((a,x)=>a+x.a,0))}</td>${S.payMode==='trust'?'<td></td>':''}</tr></tbody></table></div>
-<p class="note">${S.payMode==='trust'?'信託與履約保證的相關費用和流程，依住保會規定辦理（示意）。':'甲方應於接獲請款日起 7 日內付款。'}</p>
+<h4>第四條 付款方式：${S.payMode==='trust'?'信託分期撥款':'一般分期'}</h4>
+${S.payMode==='trust'?'<p>甲方依下列節點將款項存入信託專戶。乙方每期完工並經甲方驗收簽名後，由信託專戶撥付該期款項予乙方；甲方未簽名前，款項不撥付。</p>':''}<div class="scroll"><table id="payT"><thead><tr><th>付款節點</th><th class="n">比例</th><th class="n">金額</th>${S.payMode==='trust'?'<th>撥款條件</th>':''}</tr></thead><tbody>${pay.map(x=>`<tr><td>${x.n}</td><td class="n">${x.p}%</td><td class="n">${money(x.a)}</td>${S.payMode==='trust'?'<td>甲方驗收簽名後由信託撥付</td>':''}</tr>`).join('')}<tr class="sum"><td>合計</td><td class="n">100%</td><td class="n" id="paySum">${money(pay.reduce((a,x)=>a+x.a,0))}</td>${S.payMode==='trust'?'<td></td>':''}</tr></tbody></table></div>
+<p class="note">${S.payMode==='trust'?'信託的相關費用和流程，依信託機構規定辦理（示意）。':'甲方應於接獲請款日起 7 日內付款。'}</p>
 <h4>第五條 工期</h4><p>自開工日起 ${T.days} 個日曆天內完工（示意）。</p>
 <h4>第六條 變更與追加減</h4><p>相同項目依附件單價增減，不同項目由雙方書面議定。乙方應以平台「變更單」列明項目與金額，經甲方於平台確認後始生效，並併入契約總價。</p>
 <h4>第七條 驗收</h4><p>乙方完工後以書面通知，甲方於送達翌日起 10 日內會同驗收；瑕疵由乙方於約定期限內修繕。</p>
@@ -4520,7 +4520,7 @@ function V(){const mine=S.orders.filter(o=>o.party===S.party);const cnt=st=>mine
  return `<div class="vwrap">
 <div class="stepNo">建築公司接單後台（Demo）</div>
 <h2>${esc(S.party)}有 ${cnt('新訂單')} 張新訂單等你接</h2>
-<p class="lead">屋主或企業從網站送出的訂單會出現在這裡，來源標示 PRO360。接單後排丈量、送正式報價、簽約，狀態一路往下走。</p>
+<p class="lead">屋主或企業從網站送出的訂單會出現在這裡。接單後排丈量、送正式報價、簽約，狀態一路往下走。</p>
 <div class="kpis"><div><span>新訂單</span><b>${cnt('新訂單')}</b></div><div><span>處理中</span><b>${open.length-cnt('新訂單')}</b></div><div><span>已簽約</span><b>${cnt('已簽約')}</b></div><div><span>進行中訂單金額</span><b>${wan(pipe)}</b></div></div>
 <div class="flow">${ST.slice(0,5).map(x=>`<span>${x}<b>${cnt(x)}</b></span>`).join('')}</div>
 ${mine.length?`<div class="scroll"><table class="stack" id="orders"><thead><tr><th>訂單</th><th>客戶</th><th>類型</th><th>房型・等級</th><th class="n">金額</th><th>狀態</th><th>下一步</th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p class="note">這家公司還沒有訂單。回到網站送一張試試。</p>'}
@@ -4534,7 +4534,7 @@ ${(sel.cos||[]).length?sel.cos.map(c=>`<div class="co"><b>${esc(c.id)}</b> ${esc
 <p>原合約 ${money(sel.total)}，屋主已確認追加減 ${money(coSum(sel))}，<b>目前總價 <span id="vTotal">${money(orderTotal(sel))}</span></b></p>
 ${['新訂單','已婉拒'].includes(sel.status)?'<p class="note">接單後才能開變更單。</p>':`<div class="row" id="coForm"><div><label class="f" for="coItem">變更項目</label><input type="text" id="coItem" maxlength="40" placeholder="例如：客廳加做電視牆層板"></div><div><label class="f" for="coAmt">金額（追加填正數，減少填負數）</label><input type="number" id="coAmt" step="1000" placeholder="例如 15000"></div></div><div class="row"><div><label class="f" for="coWhy">原因</label><select id="coWhy"><option>屋主要求</option><option>現場狀況</option><option>材料替換</option></select></div><div><span class="f">&nbsp;</span><button type="button" class="btn" data-va="coAdd" data-v="${esc(sel.id)}">送出變更單給屋主確認</button></div></div>${sel.coErr?`<div class="alert" id="coErr">${esc(sel.coErr)}</div>`:''}<p class="note">屋主同意後才併入總價。正式版會用 LINE OA 或 Email 通知屋主確認。${S.booked===sel.id?'':'這張是示意訂單，屋主確認畫面只會出現在你自己送出的訂單上。'}</p>`}
 
-<p class="note">正式版：新訂單即時用 LINE OA 或 Email 通知業務；狀態變更可回傳 PRO360，讓屋主在 PRO360 也看得到進度。</p></div>`:''}
+<p class="note">正式版：新訂單即時用 LINE OA 或 Email 通知業務，屋主也能收到進度通知。</p></div>`:''}
 <p><button type="button" class="btn2" data-va="back">回到屋主看到的網站</button></p>
 <p class="note">訂單只存在這個瀏覽器，示意訂單標有「示意」。系統由 Aiii VBIM 建置。</p></div>`;}
 let lastCh=null,curTips=[],tipAt=0,tipPop=false;const tipHide=new Set();
@@ -4682,7 +4682,7 @@ $('panel').addEventListener('click',e=>{const b=e.target.closest('[data-act]');i
  else if(a==='aiLayout'){const r=S.rooms[S.cur];if(r){const ad=AI.layout(r,S.tier);mut(()=>{delete r.set;r.items.forEach(it=>delete it.pos);r.props=(r.props||[]).concat(ad.map(p=>Object.assign({id:uid()},p)));S.decor=true;});sel=-1;toast('AI 佈置完成',`${r.name}：家具靠牆、多了 ${ad.length} 個植栽或燈`,'star');}}
  else if(a==='book')mut(()=>{const c=S.client;if(!c.name.trim()||!c.phone.trim()){S.err='請先填甲方'+(S.cust==='b'?'公司名稱':'姓名')+'和聯絡電話，建築公司才聯絡得到你。';return;}S.err='';
   const id='D-'+String(S.orders.length+1).padStart(4,'0');const m=multi(S);
-  S.orders.unshift({id,at:today(),name:c.name.trim(),phone:c.phone.trim(),addr:c.addr.trim(),cust:S.cust,units:m.u,rtype:S.rtype,tier:S.tier,style:S.style,total:projectTotal(S),src:'PRO360',party:S.party,status:'新訂單',rooms:S.rooms.map(r=>r.name),n:S.rooms.reduce((a,r)=>a+r.items.length,0),pay:S.payMode,cos:[]});S.booked=id;S.sel=id;});
+  S.orders.unshift({id,at:today(),name:c.name.trim(),phone:c.phone.trim(),addr:c.addr.trim(),cust:S.cust,units:m.u,rtype:S.rtype,tier:S.tier,style:S.style,total:projectTotal(S),src:'官網',party:S.party,status:'新訂單',rooms:S.rooms.map(r=>r.name),n:S.rooms.reduce((a,r)=>a+r.items.length,0),pay:S.payMode,cos:[]});S.booked=id;S.sel=id;});
  else if(a==='cust')mut(()=>{S.cust=v;if(v==='c')S.units=1;if(S.tierAuto)setTier(recommend(S.budget/multi(S).u,S.ping));});
  else if(a==='mode'){S.mode=v;save();render();window.scrollTo?.(0,0);}
  else if(a==='pay'){if(v==='normal'||v==='trust')mut(()=>{S.payMode=v;});}
@@ -5205,12 +5205,12 @@ $('stageWrap').addEventListener('pointerdown',()=>{if(tour)stopTour();},true);
 window.__ytl.tour={start:startTour,stop:stopTour,get on(){return !!tour}};
 window.__ytl.area={roomsPing,needPing};
 // ---------- 錢花在哪：用圓環圖一眼看懂報價結構 ----------
-function moneyPie(q,multi){const seg=[['家具與門窗',q.furn,'#2f5bd3','看得到、摸得到的：櫃子、床、門窗'],['基礎工程',q.base,'#e0a526','藏在牆裡和地板下的：拆除、水電、油漆、地板、天花板'],['設計與 3D',q.design,'#3aa17e','設計師畫圖、3D 模擬、監工'],['管理費和稅',q.mgmt+q.tax,'#9aa3b2','工地管理 10%、營業稅 5%']];
+function moneyPie(q,multi){const seg=[['家具與門窗',q.furn,'#2f5bd3','看得到、摸得到的：櫃子、床、門窗'],['基礎工程',q.base,'#e0a526','地板、油漆和基本水電（不含拆除和天花板工程）'],['設計與 3D',q.design,'#3aa17e','設計師畫圖、3D 模擬、監工'],['管理費和稅',q.mgmt+q.tax,'#9aa3b2','工地管理 10%、營業稅 5%']];
  const t=seg.reduce((a,s)=>a+s[1],0)||1,C=2*Math.PI*40;let off=0;
  return `<div class="pie" id="moneyPie"><svg viewBox="0 0 100 100" role="img" aria-label="錢花在哪：${seg.map(s=>s[0]+' '+Math.round(s[1]/t*100)+'%').join('、')}">${seg.map(s=>{const l=s[1]/t*C;const c=`<circle cx="50" cy="50" r="40" fill="none" stroke="${s[2]}" stroke-width="16" stroke-dasharray="${l.toFixed(2)} ${(C-l).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 50 50)"/>`;off+=l;return c;}).join('')}<text x="50" y="46" class="pt">${multi?'每戶':'總共'}</text><text x="50" y="60" class="pv">${wan(q.total)}</text></svg>
  <div><h3 class="ph3">錢花在哪？</h3><ul>${seg.map(s=>`<li><i style="background:${s[2]}"></i><b>${s[0]}・${Math.round(s[1]/t*100)}%</b><span>${money(s[1])}</span><small>${s[3]}</small></li>`).join('')}</ul></div></div>`;}
 // ---------- 名詞小辭典：專有名詞旁有虛線，點一下看白話解釋 ----------
-function glossTerms(){return {'系統櫃':'工廠先把板材做好、到現場組裝的櫃子。比木工現做便宜、工期短。','木作':'木工師傅在現場量身做的櫃子或天花板。造型自由，但比較貴、比較久。','氣密窗':'關起來縫隙很小的窗，比較隔音，也比較擋風雨。','基礎工程':'看不到但一定要做的：拆除、水電、油漆、地板、天花板。','管理費':'工地管理、協調各個師傅、清潔和保險的費用。','營業稅':'開發票要繳給政府的 5% 稅金。','丈量':'師傅到現場用捲尺實際量尺寸。正式報價以這個為準。','住保履約':'錢先放在第三方（銀行或保險公司），完成一個階段才撥給廠商，比較有保障。','變更單':'開工後想改設計，先寫下來、雙方簽名同意，才不會事後吵價錢。','動線':'人在家裡走來走去的路線。好的動線不用繞路，也不會撞到家具。','走道':'家具之間給人走路的空間，建議至少 90 公分，兩個人才錯得開身。','示意':'只是參考，讓你先有個概念，不是最後的設計或價格。','坪':'台灣算室內面積的單位。1 坪約 3.3 平方公尺，差不多兩張雙人床那麼大。','尺':'系統櫃的計價單位。1 尺約 30 公分，差不多一個手掌張開的寬度。','才':'門窗的計價單位。1 才約 30 × 30 公分。'};}
+function glossTerms(){return {'系統櫃':'工廠先把板材做好、到現場組裝的櫃子。比木工現做便宜、工期短。','木作':'木工師傅在現場量身做的櫃子或天花板。造型自由，但比較貴、比較久。','氣密窗':'關起來縫隙很小的窗，比較隔音，也比較擋風雨。','基礎工程':'地板、油漆和基本水電。拆除和天花板工程不在裡面，需要時丈量後另外報價。','管理費':'工地管理、協調各個師傅、清潔和保險的費用。','營業稅':'開發票要繳給政府的 5% 稅金。','丈量':'師傅到現場用捲尺實際量尺寸。正式報價以這個為準。','信託分期':'錢先放在第三方的信託專戶，完成一個階段才撥給廠商，比較有保障。','變更單':'開工後想改設計，先寫下來、雙方簽名同意，才不會事後吵價錢。','動線':'人在家裡走來走去的路線。好的動線不用繞路，也不會撞到家具。','走道':'家具之間給人走路的空間，建議至少 90 公分，兩個人才錯得開身。','示意':'只是參考，讓你先有個概念，不是最後的設計或價格。','坪':'台灣算室內面積的單位。1 坪約 3.3 平方公尺，差不多兩張雙人床那麼大。','尺':'系統櫃的計價單位。1 尺約 30 公分，差不多一個手掌張開的寬度。','才':'門窗的計價單位。1 才約 30 × 30 公分。'};}
 function glossify(root){if(!root)return;const G=glossTerms(),terms=Object.keys(G).sort((a,b)=>b.length-a.length);
  const RE={'尺':/尺(?![寸碼])/,'才':/(?<=[0-9０-９]\s?)才/,'坪':/坪(?!數)/};const seen=new Set();
  const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;return !p||p.closest('button,select,option,textarea,label,script,style,svg,a,th,summary,h2,h3,.gw,.chip,.card,.pie b,#gpop')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT;}});
